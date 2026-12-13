@@ -1,0 +1,15 @@
+# 비밀 값이 들어 있는 환경 변수 파일
+.env
+.env.*
+!.env.example
+
+# 가상환경, 캐시
+.venv/
+__pycache__/
+.pytest_cache/
+
+# 실행 점검 로그
+logs/
+
+# 3단계 데이터(SQLite DB, 세션 키)
+data/

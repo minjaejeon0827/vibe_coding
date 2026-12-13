@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>냉장고 레시피 · 재료 인식</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="topbar">
+        <h1>냉장고 레시피</h1>
+        <nav id="account-bar" class="account-bar" aria-label="계정"></nav>
+      </div>
+      <p class="sub">냉장고 사진을 올리면 안에 있는 재료를 찾아 드려요.</p>
+    </header>
+
+    <section class="card" id="auth-section" hidden>
+      <div class="section-head">
+        <h2 id="auth-title">로그인</h2>
+        <button type="button" class="link close-btn" data-close="auth-section">닫기</button>
+      </div>
+      <form id="auth-form" class="stack-form">
+        <label>아이디 <input id="auth-username" autocomplete="username" required minlength="3" maxlength="20"
+          pattern="[A-Za-z0-9_]{3,20}" title="영문·숫자·밑줄(_) 3~20자"></label>
+        <label>비밀번호 <input id="auth-password" type="password" autocomplete="current-password" required
+          minlength="8" maxlength="128"></label>
+        <label id="auth-nickname-row" hidden>닉네임 (선택) <input id="auth-nickname" maxlength="20"></label>
+        <div class="actions">
+          <button type="submit" class="primary" id="auth-submit">로그인</button>
+          <button type="button" class="link" id="auth-switch">계정이 없나요? 회원가입</button>
+        </div>
+        <p id="auth-msg" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" id="profile-section" hidden>
+      <div class="section-head">
+        <h2>내 프로필</h2>
+        <button type="button" class="link close-btn" data-close="profile-section">닫기</button>
+      </div>
+      <p class="hint">로그인한 상태로 레시피를 추천받으면 알레르기·식단이 자동으로 반영돼요.</p>
+      <form id="profile-form" class="stack-form">
+        <label>알레르기 재료 (쉼표로 구분) <input id="pf-allergies" placeholder="예: 땅콩, 새우, 달걀" maxlength="300"></label>
+        <label>식단 유형
+          <select id="pf-diet"><option>일반</option><option>채식</option><option>비건</option><option>저탄수화물</option></select>
+        </label>
+        <label>기본 인분
+          <select id="pf-servings"><option value="1">1인분</option><option value="2">2인분</option>
+            <option value="3">3인분</option><option value="4">4인분</option></select>
+        </label>
+        <label>선호 요리 종류
+          <select id="pf-cuisine"><option value="">상관없음</option><option>한식</option><option>양식</option>
+            <option>중식</option><option>일식</option></select>
+        </label>
+        <div class="actions"><button type="submit" class="primary">프로필 저장</button></div>
+        <p id="profile-msg" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" id="saved-section" hidden>
+      <div class="section-head">
+        <h2>내 레시피</h2>
+        <button type="button" class="link close-btn" data-close="saved-section">닫기</button>
+      </div>
+      <form id="saved-search" class="search-form" role="search">
+        <input id="saved-q" type="search" placeholder="제목으로 검색" maxlength="60" aria-label="저장한 레시피 검색">
+        <button type="submit">검색</button>
+      </form>
+      <p id="saved-msg" class="status" role="status" aria-live="polite"></p>
+      <ul id="saved-list" class="saved-list"></ul>
+      <article id="saved-detail" class="recipe-detail" hidden></article>
+    </section>
+
+    <section class="card" id="upload-section">
+      <h2>1. 사진 올리기</h2>
+      <label id="dropzone" class="dropzone" for="file-input">
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+        <img id="preview" alt="선택한 사진 미리보기" hidden>
+        <span id="drop-hint">사진을 끌어다 놓거나 눌러서 선택하세요<br><small>JPG, PNG, WEBP · 10MB 이하</small></span>
+      </label>
+      <div class="actions">
+        <button id="recognize-btn" class="primary" disabled>재료 인식</button>
+        <button id="manual-btn" type="button">사진 없이 재료 직접 입력</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="analysis-alert" class="analysis-alert" role="alert" hidden></div>
+      <details id="diag-ingredients" class="diag" hidden></details>
+    </section>
+
+    <section class="card" id="result-section" hidden>
+      <h2>2. 재료 확인하기</h2>
+      <p class="hint">인식 결과를 확인하고 틀린 항목은 고치거나 지워 주세요. <span class="badge low">확인 필요</span> 표시는 AI가 확신하지 못한 재료예요.</p>
+      <p id="result-source" class="result-source"></p>
+      <p id="notes" class="notes" hidden></p>
+      <ul id="ingredient-list" class="ingredient-list"></ul>
+      <p id="empty" class="empty" hidden>인식된 재료가 없어요. 직접 추가하거나 다른 사진을 올려 주세요.</p>
+      <form id="add-form" class="add-form">
+        <input id="add-name" placeholder="재료 이름" required maxlength="40" aria-label="추가할 재료 이름">
+        <input id="add-qty" placeholder="수량 (선택)" maxlength="20" aria-label="추가할 재료 수량">
+        <button type="submit">추가</button>
+      </form>
+      <div class="actions">
+        <button id="confirm-btn" class="primary">이 재료로 레시피 추천</button>
+      </div>
+      <p id="confirm-msg" class="status"></p>
+    </section>
+
+    <section class="card" id="recipe-section" hidden>
+      <h2>3. 레시피 추천</h2>
+      <form id="options-form" class="options">
+        <label>조리 시간
+          <select id="opt-minutes">
+            <option value="">상관없음</option>
+            <option value="15">15분 이하</option>
+            <option value="30">30분 이하</option>
+          </select>
+        </label>
+        <label>인분
+          <select id="opt-servings">
+            <option value="1">1인분</option>
+            <option value="2" selected>2인분</option>
+            <option value="3">3인분</option>
+            <option value="4">4인분</option>
+          </select>
+        </label>
+        <label>요리 종류
+          <select id="opt-cuisine">
+            <option value="">상관없음</option>
+            <option>한식</option>
+            <option>양식</option>
+            <option>중식</option>
+            <option>일식</option>
+          </select>
+        </label>
+        <fieldset class="must-use">
+          <legend>꼭 쓰고 싶은 재료 (선택)</legend>
+          <div id="must-use-list"></div>
+        </fieldset>
+      </form>
+      <div class="actions">
+        <button id="recipe-btn" class="primary">레시피 추천받기</button>
+        <button id="more-btn" type="button" hidden>다른 레시피 추천</button>
+      </div>
+      <p id="recipe-status" class="status" role="status" aria-live="polite"></p>
+      <details id="diag-recipes" class="diag" hidden></details>
+      <p id="profile-note" class="profile-note" hidden></p>
+      <p class="disclaimer">AI가 생성한 레시피이므로 알레르기·익힘 정도는 직접 확인하세요.</p>
+      <div id="recipe-cards" class="recipe-cards"></div>
+      <article id="recipe-detail" class="recipe-detail" hidden></article>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+  <script src="/static/account.js"></script>
+</body>
+</html>
