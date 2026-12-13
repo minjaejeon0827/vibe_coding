@@ -1,0 +1,199 @@
+<!-- Created: 2026-10-21 15:07 (KST) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Tasks</title>
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a light flash
+    (() => {
+      let theme = null;
+      try {
+        theme = localStorage.getItem("my-tasks-theme");
+      } catch {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#todo-input">Skip to new task</a>
+
+  <main class="app">
+    <header class="app-header">
+      <h1 class="app-title">
+        My Tasks
+        <span id="remaining-badge" class="remaining-badge">0 left</span>
+      </h1>
+      <button
+        id="theme-toggle"
+        class="theme-toggle"
+        type="button"
+        role="switch"
+        aria-checked="false"
+        aria-label="Dark mode"
+        aria-keyshortcuts="Alt+D"
+        title="Toggle dark mode (Alt+D)"
+      >
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <figure class="quote" aria-label="Quote of the day">
+      <blockquote id="quote-text" class="quote-text"></blockquote>
+      <figcaption class="quote-footer">
+        <span id="quote-author"></span>
+        <button id="quote-button" class="quote-button" type="button" aria-label="Show another quote" title="Another quote">↻</button>
+      </figcaption>
+    </figure>
+
+    <section class="stats" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="visually-hidden">Progress</h2>
+      <div class="stats-header">
+        <span id="overall-label" class="overall-label">0/0 completed (0%)</span>
+        <span id="today-count" class="today-count">0 added today</span>
+      </div>
+      <div
+        id="overall-bar"
+        class="progress-bar"
+        role="progressbar"
+        aria-label="Overall progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <div id="overall-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="category-stats">
+        <div class="category-stat" data-category="work">
+          <div class="category-stat-header">
+            <span>Work</span>
+            <span class="category-stat-count">0/0</span>
+          </div>
+          <div class="progress-bar mini" role="progressbar" aria-label="Work progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="category-stat" data-category="personal">
+          <div class="category-stat-header">
+            <span>Personal</span>
+            <span class="category-stat-count">0/0</span>
+          </div>
+          <div class="progress-bar mini" role="progressbar" aria-label="Personal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="category-stat" data-category="study">
+          <div class="category-stat-header">
+            <span>Study</span>
+            <span class="category-stat-count">0/0</span>
+          </div>
+          <div class="progress-bar mini" role="progressbar" aria-label="Study progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <p id="cheer-message" class="cheer-message"></p>
+    </section>
+
+    <div id="filter-bar" class="filter-bar" role="group" aria-label="Filter by category">
+      <button type="button" class="filter-button" data-filter="all" title="Alt+1" aria-keyshortcuts="Alt+1">All</button>
+      <button type="button" class="filter-button" data-filter="work" title="Alt+2" aria-keyshortcuts="Alt+2">Work</button>
+      <button type="button" class="filter-button" data-filter="personal" title="Alt+3" aria-keyshortcuts="Alt+3">Personal</button>
+      <button type="button" class="filter-button" data-filter="study" title="Alt+4" aria-keyshortcuts="Alt+4">Study</button>
+    </div>
+
+    <form id="todo-form" class="todo-form" aria-label="Add a task">
+      <input
+        id="todo-input"
+        class="todo-input"
+        type="text"
+        placeholder="What needs to be done?"
+        autocomplete="off"
+        maxlength="200"
+        aria-label="New task"
+        aria-keyshortcuts="Alt+N"
+        title="Alt+N"
+      >
+      <select id="category-select" class="category-select" aria-label="Category for new task">
+        <option value="work">Work</option>
+        <option value="personal" selected>Personal</option>
+        <option value="study">Study</option>
+      </select>
+      <button type="submit" class="add-button">Add</button>
+    </form>
+
+    <div class="toolbar">
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Search tasks..."
+        autocomplete="off"
+        maxlength="200"
+        aria-label="Search tasks"
+        aria-controls="todo-list"
+      >
+      <label class="sort-label">
+        <span class="visually-hidden">Sort tasks</span>
+        <select id="sort-select" class="sort-select" aria-controls="todo-list">
+          <option value="status">Active first</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="category">Category</option>
+          <option value="manual">Manual (drag)</option>
+        </select>
+      </label>
+    </div>
+
+    <ul id="todo-list" class="todo-list" aria-label="Tasks"></ul>
+    <p id="empty-message" class="empty-message"></p>
+
+    <div class="data-actions">
+      <button id="clear-completed" class="secondary-button danger" type="button" disabled>
+        Clear completed
+      </button>
+      <span class="data-actions-spacer"></span>
+      <button id="export-button" class="secondary-button" type="button">Export</button>
+      <button id="import-button" class="secondary-button" type="button">Import</button>
+      <input
+        id="import-file"
+        type="file"
+        accept=".json,application/json"
+        hidden
+      >
+    </div>
+
+    <p class="shortcut-hints">
+      <kbd>Alt</kbd>+<kbd>N</kbd> new task ·
+      <kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>4</kbd> filters ·
+      <kbd>Alt</kbd>+<kbd>D</kbd> dark mode ·
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo delete
+    </p>
+  </main>
+
+  <!-- Visual feedback; screen readers get the same text from #announcer -->
+  <div id="toast" class="toast">
+    <span id="toast-message"></span>
+    <button id="toast-action" class="toast-action" type="button" hidden></button>
+  </div>
+
+  <div id="announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+    <form method="dialog">
+      <h2 id="dialog-title" class="dialog-title"></h2>
+      <p id="dialog-message" class="dialog-message"></p>
+      <div id="dialog-actions" class="dialog-actions"></div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
