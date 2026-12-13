@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상식 퀴즈</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- 시작 화면 -->
+    <section id="start-screen" class="screen active">
+      <h1 class="title">상식 퀴즈</h1>
+      <p class="subtitle">4개 분야, 총 40문제! 게임 모드를 골라 도전해 보세요.</p>
+
+      <div class="mode-select">
+        <p class="label">게임 모드</p>
+        <div id="mode-list" class="mode-list"></div>
+      </div>
+
+      <div id="category-select" class="category-select hidden">
+        <p class="label">카테고리 선택</p>
+        <div id="category-list" class="category-list"></div>
+      </div>
+
+      <details class="rules">
+        <summary>점수 규칙 보기</summary>
+        <ul>
+          <li>정답 <strong>+10점</strong></li>
+          <li>10초 안에 정답 <strong>+3점</strong></li>
+          <li>힌트 없이 정답 <strong>+2점</strong></li>
+          <li>연속 정답 콤보: 3연속 <strong>+2</strong>, 5연속 <strong>+5</strong>, 10연속 <strong>+10</strong></li>
+          <li>힌트(오답 2개 제거)는 게임당 3회</li>
+          <li>단축키: <kbd>1</kbd>~<kbd>4</kbd> 선택 · <kbd>H</kbd> 힌트 · <kbd>P</kbd> 일시정지 · <kbd>Enter</kbd> 다음</li>
+        </ul>
+      </details>
+
+      <button id="start-btn" class="btn btn-primary">게임 시작</button>
+    </section>
+
+    <!-- 퀴즈 화면 -->
+    <section id="quiz-screen" class="screen">
+      <header class="quiz-header">
+        <div class="quiz-meta">
+          <span id="mode-badge" class="badge badge-dark"></span>
+          <span id="category-badge" class="badge"></span>
+          <span id="difficulty-badge" class="badge badge-outline"></span>
+          <span id="progress-text" class="progress-text"></span>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <div class="hud">
+          <div class="hud-item">
+            <span class="hud-label">점수</span>
+            <strong id="score-live" class="hud-value">0</strong>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">콤보</span>
+            <strong id="combo-live" class="hud-value">0</strong>
+          </div>
+          <div class="hud-item">
+            <span id="timer-label" class="hud-label">시간</span>
+            <strong id="timer-text" class="hud-value">0.0</strong>
+          </div>
+          <div class="hud-actions">
+            <button id="hint-btn" class="btn-chip" type="button" title="힌트 (H)">💡 힌트 <span id="hint-count">3</span></button>
+            <button id="pause-btn" class="btn-chip" type="button" title="일시정지 (P)">⏸ 일시정지</button>
+          </div>
+        </div>
+        <div id="timer-bar" class="timer-bar hidden">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+      </header>
+
+      <div class="quiz-body">
+        <h2 id="question-text" class="question"></h2>
+        <div id="options" class="options"></div>
+
+        <div id="pause-overlay" class="pause-overlay hidden">
+          <p class="pause-title">일시정지</p>
+          <p class="pause-desc">타이머가 멈췄어요. 준비되면 계속하세요.</p>
+          <button id="resume-btn" class="btn btn-primary">계속하기</button>
+          <button id="quit-btn" class="btn btn-secondary">그만하고 처음으로</button>
+        </div>
+      </div>
+
+      <div id="combo-toast" class="combo-toast hidden" aria-live="polite"></div>
+
+      <div id="feedback" class="feedback hidden" aria-live="polite">
+        <p id="feedback-title" class="feedback-title"></p>
+        <p id="feedback-points" class="feedback-points"></p>
+        <p id="feedback-explanation" class="feedback-explanation"></p>
+        <button id="next-btn" class="btn btn-primary">다음 문제</button>
+      </div>
+    </section>
+
+    <!-- 결과 화면 -->
+    <section id="result-screen" class="screen">
+      <h1 class="title">퀴즈 완료!</h1>
+      <p id="result-mode" class="subtitle"></p>
+      <div class="result-card">
+        <p class="result-score"><span id="result-score">0</span><small>점</small></p>
+        <p class="result-detail">
+          총 <strong id="result-total">0</strong>문제 중
+          <strong id="result-correct">0</strong>문제 정답
+        </p>
+        <p id="result-message" class="result-message"></p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-label">정답률</span><strong id="stat-accuracy">0%</strong></div>
+        <div class="stat"><span class="stat-label">평균 응답 시간</span><strong id="stat-avg-time">0초</strong></div>
+        <div class="stat"><span class="stat-label">최장 연속 정답</span><strong id="stat-streak">0</strong></div>
+        <div class="stat"><span class="stat-label">힌트 사용</span><strong id="stat-hints">0회</strong></div>
+      </div>
+
+      <div class="category-stats">
+        <p class="label">카테고리별 성적</p>
+        <div id="category-stats"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="restart-btn" class="btn btn-primary">같은 모드로 다시 하기</button>
+        <button id="home-btn" class="btn btn-secondary">처음으로</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/questions.js"></script>
+  <script src="js/score.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
